@@ -43,8 +43,10 @@ export const verifyController = async (req, res) => {
     });
     //store token in cookie
     res.cookie("token", token, {
-      httpOnly: true,
-      //   secure: true,
+      // for https request we have to do sameSite : none and secure true
+        httpOnly: true,
+        secure: true,
+        sameSite:"none",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
     let agent = await Agent.findOne({ userId: user._id });

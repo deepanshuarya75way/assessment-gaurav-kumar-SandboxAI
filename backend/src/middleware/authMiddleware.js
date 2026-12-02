@@ -5,6 +5,7 @@ export const isAuthenticated=async(req,res,next)=>{
         const token=req.cookies?.token;
         if(!token) return res.status(401).json({ error: "No token provided." });
         const decodedToken=jwt.verify(token,JWT_SECRET);
+        req.userId=decodedToken.id || decodedToken.userId;
         req.user=decodedToken;
         next();
 

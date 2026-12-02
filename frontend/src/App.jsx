@@ -1,4 +1,4 @@
-import AppRoutes from "./APPRoutes.jsx";
+import AppRoutes from "./AppRoutes.jsx";
 import Adapter from "./web3/Adapter.jsx";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { ToastContainer } from "react-toastify";

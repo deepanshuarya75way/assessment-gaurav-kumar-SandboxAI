@@ -316,7 +316,7 @@ import {
 } from "../api/chat";
 import { Link } from "react-router-dom";
 import ChatSettingsButton from "../components/atom/ChatSettingsButton";
-import ChatSidebar from "./ChatSideBar";
+import ChatSidebar from "./ChatSidebar";
 
 export default function Chat() {
   const { profile } = useUserContextHook();

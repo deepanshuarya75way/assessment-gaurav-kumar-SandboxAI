@@ -5,9 +5,10 @@ import { contactAgent } from "../agents/agents.js";
 import { HumanMessage } from "@langchain/core/messages";
 
 export const sendMessageController = async (req, res) => {
-  const { userId, message, channelId } = req.body;
+  const {  message, channelId } = req.body;
+  const userId=req.userId;
   console.log("from agent tool", req.user);
-  const walletAddress = req.user.walletAddress;
+  const walletAddress = req.user?.walletAddress;
 
   try {
     const agent = await Agent.findOne({ userId });
@@ -21,7 +22,9 @@ export const sendMessageController = async (req, res) => {
         name: message.charAt(0).toUpperCase() + message.slice(1),
       });
     } else {
-      session = await Channel.findById(channelId);
+      // prev we were just use findById irrespective of which user has been logged in 
+      // but now we are checking along with id that this user is eligible to view this chat if yes then return 
+      session = await Channel.findOne( {_id:channelId,userId});
       if (!session) return res.status(400).json({ error: "Channel not found" });
       //   session.lastMessage = body;
       await session.save();
@@ -94,7 +97,11 @@ export const sendMessageController = async (req, res) => {
 
 export const getChannelByIdController = async (req, res) => {
   try {
-    const { userId } = req.params;
+    // here we replace re.params to req.userId.... so that only valid req can be entertained
+    const  userId  = req.userId;
+    if(!userId){
+      return res.status(401).json({success:false,error:"Unauthorized"});
+    }
     const channel = await Channel.findOne({ userId }).sort({ createdAt: -1 });
     res.json({
       success: true,
@@ -107,6 +114,10 @@ export const getChannelByIdController = async (req, res) => {
 export const getMessagesByChannelIdController = async (req, res) => {
   try {
     const { channelId } = req.params;
+    const channel=await Channel.findOne({_id:channelId,userId:req.userId});
+    if(!channel) {
+      return res.status(404).json({success:false,error:"Channel not found."})
+    }
     const messages = await Message.find({ channelId }).sort({ createdAt: 1 });
     res.json({ success: true, messages });
   } catch (error) {
@@ -134,3 +145,4 @@ export const getAllChannelController = async (req, res) => {
     res.status(500).json({ success: false, error: error.message });
   }
 };
+
